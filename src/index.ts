@@ -699,6 +699,9 @@ function mergeLists<Key, Value>(
   return head.next;
 }
 
+/**
+ * Merge sort of both arrays in place by key. Equal keys keep their order.
+ */
 function sort<Key, Value>(
   keys: Key[],
   values: Value[],
@@ -708,26 +711,25 @@ function sort<Key, Value>(
 ) {
   if (left >= right) return;
 
-  const pivot = keys[(left + right) >> 1];
-  let i = left - 1;
-  let j = right + 1;
+  const middle = (left + right) >> 1;
+  sort(keys, values, left, middle, compare);
+  sort(keys, values, middle + 1, right, compare);
 
-  while (true) {
-    do i++;
-    while (compare(keys[i], pivot) < 0);
-    do j--;
-    while (compare(keys[j], pivot) > 0);
-    if (i >= j) break;
+  // the halves are already in order
+  if (!(compare(keys[middle], keys[middle + 1]) > 0)) return;
 
-    const key = keys[i];
-    keys[i] = keys[j];
-    keys[j] = key;
-
-    const value = values[i];
-    values[i] = values[j];
-    values[j] = value;
+  const leftKeys = keys.slice(left, middle + 1);
+  const leftValues = values.slice(left, middle + 1);
+  let i = 0;
+  let j = middle + 1;
+  // once the left half is used up, the rest of the right one is in place
+  for (let k = left; i < leftKeys.length; k++) {
+    if (j <= right && compare(leftKeys[i], keys[j]) > 0) {
+      keys[k] = keys[j];
+      values[k] = values[j++];
+    } else {
+      keys[k] = leftKeys[i];
+      values[k] = leftValues[i++];
+    }
   }
-
-  sort(keys, values, left, j, compare);
-  sort(keys, values, j + 1, right, compare);
 }
